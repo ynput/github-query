@@ -298,3 +298,19 @@ def test_format_changelog_markdown_icons(merged_pr_samples: List[dict[str, str]]
     changelog_result: str = conversion_logic.format_changelog_markdown(changes=filtered_pr_list, changelog_label_list=changelog_label_list_icons)
 
     assert changelog_result == changelog_markdown_icons
+
+
+def test_filter_prs_by_base_branch_exact_match() -> None:
+    pr_data = [
+        {"number": 1, "baseRefName": "develop"},
+        {"number": 2, "baseRefName": "develop-minor"},
+        {"number": 3, "baseRefName": "main"},
+        {"number": 4},
+    ]
+    filtered = conversion_logic.filter_prs_by_base_branch(pr_data, "develop")
+
+    assert [pr["number"] for pr in filtered] == [1]
+
+
+def test_filter_prs_by_base_branch_empty() -> None:
+    assert conversion_logic.filter_prs_by_base_branch([], "develop") == []
