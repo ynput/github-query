@@ -1,6 +1,8 @@
 import json
 import subprocess
 
+from src.conversion_logic import filter_prs_by_base_branch
+
 
 def query_merged_prs(latest_release_date: str, query_tags: list[str], base_branch: str, repo_name: str) -> list[dict[str, str]]:
     """Run gh pull request query.
@@ -15,14 +17,19 @@ def query_merged_prs(latest_release_date: str, query_tags: list[str], base_branc
         dict: json-dictionary.
     """
 
+    # `baseRefName` is needed to filter by base branch below.
+    json_fields: list[str] = list(query_tags)
+    if "baseRefName" not in json_fields:
+        json_fields.append("baseRefName")
+
     pr_list: subprocess.CompletedProcess[str] = subprocess.run(
         [
-            "gh", "pr", "list", 
-            "--state", "merged", 
+            "gh", "pr", "list",
+            "--state", "merged",
             "--base", base_branch,
-            "--search", f'merged:>={latest_release_date}', 
+            "--search", f'merged:>={latest_release_date}',
             "--limit", "1000",
-            "--json", ','.join(query_tags), 
+            "--json", ','.join(json_fields),
             "--repo", repo_name
         ],
         capture_output=True,
@@ -30,7 +37,9 @@ def query_merged_prs(latest_release_date: str, query_tags: list[str], base_branc
         check=True
     )
 
-    return json.loads(pr_list.stdout)
+    # `--base` goes into a GitHub search, which also matches branches that
+    # only start with the name (`develop` matches `develop-minor`).
+    return filter_prs_by_base_branch(json.loads(pr_list.stdout), base_branch)
 
 
 def get_repo_var(repo: str, var_name: str) -> str:

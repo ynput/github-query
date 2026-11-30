@@ -2,7 +2,7 @@ import logging
 import re
 import unicodedata
 
-from typing import NamedTuple, List
+from typing import Any, NamedTuple, List
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -41,6 +41,23 @@ def filter_unique_labels(pr_data: List[dict[str, str]]) -> List[str]:
             logger.debug("PR labels found.")
 
     return list(labels)
+
+
+def filter_prs_by_base_branch(pr_data: List[dict[str, Any]], base_branch: str) -> List[dict[str, Any]]:
+    """Keep only PRs merged into exactly `base_branch`.
+
+    GitHub search tokenizes branch names, so `base:develop` also matches
+    `develop-minor`. Compare `baseRefName` exactly instead.
+
+    Args:
+        pr_data (list): Github PR query result, each item with `baseRefName`.
+        base_branch (str): Branch the PRs must be merged into.
+
+    Returns:
+        list: PRs whose `baseRefName` equals `base_branch`.
+    """
+
+    return [pr for pr in pr_data if pr.get("baseRefName") == base_branch]
 
 
 def csv_string_to_list(input: str) -> List[str]:

@@ -49,7 +49,8 @@ runs:
       id: raw-output
       shell: bash
       run: |
-        raw_output=$(gh pr list --state merged --search 'merged:>=${{ inputs.date }}' --limit 1000 --json ${{ inputs.query_parameters }} --repo ${{ inputs.repo }})
+        # GitHub search also matches `develop-minor` for `develop`, so filter on the exact base branch
+        raw_output=$(gh pr list --state merged --base '${{ inputs.base_branch }}' --search 'merged:>=${{ inputs.date }}' --limit 1000 --json '${{ inputs.query_parameters }},baseRefName' --repo ${{ inputs.repo }} --jq '[.[] | select(.baseRefName == "${{ inputs.base_branch }}") | del(.baseRefName)]')
         if [[ "$raw_output" == '[]' ]]; then
           echo "raw_output=''" >> $GITHUB_OUTPUT
           exit 0
