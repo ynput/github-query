@@ -35,7 +35,7 @@ outputs:
     description: List of unique labels found in PRs.
     value: ${{ steps.get-labels-list.outputs.label_list }}
   bump-increment:
-    description: Increment for version bumping - either `patch` or 'minor'
+    description: Increment for version bumping - either 'patch', 'minor' or 'major'
     value: ${{ steps.bump-increment.outputs.increment }}
   changelog-markdown:
     description: String containing full markdown syntax for release changelog information

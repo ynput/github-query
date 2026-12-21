@@ -42,12 +42,14 @@ def query_merged_prs(latest_release_date: str, query_tags: list[str], base_branc
     return filter_prs_by_base_branch(json.loads(pr_list.stdout), base_branch)
 
 
-def get_repo_var(repo: str, var_name: str) -> str:
+def get_repo_var(repo: str, var_name: str, required: bool = True) -> str:
     """Query labels from repository variables.
 
     Args:
         repo (str): Repository name `owner/repo-name`
         var_name (str): Repo variable name
+        required (bool): Raise if the variable is not set, otherwise
+            return an empty string.
 
     Returns:
         str: csv-string.
@@ -57,7 +59,10 @@ def get_repo_var(repo: str, var_name: str) -> str:
         ["gh", "variable", "get", var_name, "--repo", repo],
         capture_output=True,
         text=True,
-        check=True
+        check=required
     )
+
+    if labels.returncode != 0:
+        return ""
 
     return labels.stdout
