@@ -55,7 +55,8 @@ def version_increment(latest_release_date: str, query_tags: str, base_branch: st
     pr_labels: conversion_logic.List[str] = conversion_logic.filter_unique_labels(pr_data=pr_result)
     patch_repo_var_list: conversion_logic.List[str] = conversion_logic.csv_string_to_list(queries.get_repo_var(repo=repo_name, var_name="PATCH_BUMP_LABEL"))
     minor_repo_var_list: conversion_logic.List[str] = conversion_logic.csv_string_to_list(queries.get_repo_var(repo=repo_name, var_name="MINOR_BUMP_LABEL"))
-    increment = conversion_logic.get_version_increment(patch_bump_list=patch_repo_var_list, minor_bump_list=minor_repo_var_list, pr_label_list=pr_labels)
+    major_repo_var_list: conversion_logic.List[str] = conversion_logic.csv_string_to_list(queries.get_repo_var(repo=repo_name, var_name="MAJOR_BUMP_LABEL", required=False))
+    increment = conversion_logic.get_version_increment(patch_bump_list=patch_repo_var_list, minor_bump_list=minor_repo_var_list, major_bump_list=major_repo_var_list, pr_label_list=pr_labels)
 
     click.echo(increment)
 
