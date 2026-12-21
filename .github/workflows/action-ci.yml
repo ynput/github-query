@@ -51,15 +51,23 @@ jobs:
             query_parameters: "body,labels,title,number,url,id"
             changelog_labels: "type: feature(🎉),type: enhancement(💚),type: bugfix(🐛),refactor,docs,test,pr"
 
+        # Pass outputs through env, PR bodies may contain quotes
         - name: Show results
+          env:
+            RAW_OUTPUT: ${{ steps.test-action.outputs.raw-output }}
+            LABEL_LIST: ${{ steps.test-action.outputs.label-list }}
+            BUMP_INCREMENT: ${{ steps.test-action.outputs.bump-increment }}
+            CHANGELOG: ${{ steps.test-action.outputs.changelog-markdown }}
           run: |
-            echo "RAW-response: " && echo '${{ steps.test-action.outputs.raw-output }}'
-            echo "Labels: " && echo '${{ steps.test-action.outputs.label-list }}'
-            echo "Bump-increment: " && echo '${{ steps.test-action.outputs.bump-increment }}'
-            echo "Changelog: " && echo '${{ steps.test-action.outputs.changelog-markdown }}'
+            echo "RAW-response: " && echo "$RAW_OUTPUT"
+            echo "Labels: " && echo "$LABEL_LIST"
+            echo "Bump-increment: " && echo "$BUMP_INCREMENT"
+            echo "Changelog: " && echo "$CHANGELOG"
 
 
         - name: Show changelog formatted
           shell: bash
+          env:
+            CHANGELOG: ${{ steps.test-action.outputs.changelog-markdown }}
           run: |
-            printf '${{ steps.test-action.outputs.changelog-markdown }}'
+            printf '%s\n' "$CHANGELOG"
